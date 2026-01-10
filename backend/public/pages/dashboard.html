@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>DREAMTECH – Admin Dashboard</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: "Segoe UI", Tahoma, sans-serif;
+      background: linear-gradient(135deg, #0f2027, #203a43, #2c5364);
+      padding: 30px 15px;
+      color: #fff;
+    }
+
+    .container {
+      max-width: 900px;
+      margin: auto;
+    }
+
+    /* ================= HEADER ================= */
+    .header {
+      text-align: center;
+      margin-bottom: 30px;
+    }
+
+    .header h2 {
+      margin: 0;
+      letter-spacing: 1px;
+    }
+
+    .header p {
+      margin-top: 6px;
+      font-size: 14px;
+      color: #d1d5db;
+    }
+
+    .logged-user {
+      text-align: right;
+      font-weight: bold;
+      margin-bottom: 10px;
+    }
+
+    /* ================= DASHBOARD BUTTONS ================= */
+    .buttons {
+      margin-top: 35px;
+    }
+
+    .buttons button {
+      display: block;
+      width: 260px;                 /* ✅ reduced width */
+      padding: 14px;
+      margin-bottom: 15px;
+      font-size: 15px;
+      cursor: pointer;
+      border-radius: 8px;
+      border: none;
+      background: #2c5364;
+      color: white;
+      transition: background 0.2s ease;
+      text-align: left;             /* ✅ left aligned text */
+    }
+
+    .buttons button:hover {
+      background: #1f3c49;
+    }
+
+    /* ================= LOGOUT BUTTON ================= */
+    .logout-btn {
+      display: block;
+      width: 260px;                 /* ✅ same reduced width */
+      padding: 14px;
+      margin-top: 20px;
+      font-size: 15px;
+      cursor: pointer;
+      border-radius: 8px;
+      border: none;
+      background: #b00020;
+      color: white;
+      transition: background 0.2s ease;
+      text-align: left;             /* ✅ left aligned */
+    }
+
+    .logout-btn:hover {
+      background: #8c0018;
+    }
+  </style>
+</head>
+
+<body>
+
+<div class="container">
+
+  <!-- Logged User -->
+  <div class="logged-user">
+    <span id="loggedUser"></span>
+  </div>
+
+  <!-- Header -->
+  <div class="header">
+    <h2>DREAMTECH – Admin Dashboard</h2>
+    <p>Admin / Operational / Accounts Control Panel</p>
+  </div>
+
+  <!-- Dashboard Buttons -->
+  <div class="buttons">
+    <button onclick="goAttendance()">📅 Attendance Report</button>
+    <button onclick="goQR()">📱 QR Attendance (Office)</button>
+    <button onclick="goFinance()">💰 Finance</button>
+    <button onclick="goInventory()">📦 Inventory</button>
+  </div>
+
+  <!-- Logout -->
+  <button class="logout-btn" onclick="logout()">🚪 Logout</button>
+
+</div>
+
+<!-- ================= SCRIPTS ================= -->
+<script>
+  /* 🔐 Protect page */
+  const token = localStorage.getItem("token");
+  const role = localStorage.getItem("role");
+
+  if (!token || !["admin", "dtop", "dtacc"].includes(role)) {
+    window.location.href = "/";
+  }
+
+  function goAttendance() {
+    window.location.href = "/pages/attendance.html";
+  }
+
+  function goQR() {
+    window.location.href = "/pages/qr-attendance.html";
+  }
+
+  function goFinance() {
+    window.location.href = "/pages/finance.html";
+  }
+
+  function goInventory() {
+    window.location.href = "/pages/inventory.html";
+  }
+
+  function logout() {
+    localStorage.clear();
+    window.location.href = "/";
+  }
+
+  /* Logged user display */
+  const name = localStorage.getItem("userName") || "Unknown";
+  const title = localStorage.getItem("jobTitle");
+
+  document.getElementById("loggedUser").innerText =
+    title ? `${name} (${title})` : `${name} (${role.toUpperCase()})`;
+</script>
+
+</body>
+</html>

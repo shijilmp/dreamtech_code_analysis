@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>DREAMTECH – Salary Statement</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <style>
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: "Segoe UI", Tahoma, sans-serif;
+      background: linear-gradient(135deg, #0f2027, #203a43, #2c5364);
+      padding: 25px 15px;
+      color: #fff;
+    }
+
+    .container {
+      max-width: 1200px;
+      margin: auto;
+    }
+
+    /* ================= HEADER ================= */
+    .header-card {
+      text-align: center;
+      margin-bottom: 25px;
+    }
+
+    .header-card h2 {
+      margin: 0;
+      letter-spacing: 1px;
+    }
+
+    .header-card p {
+      margin: 6px 0 0;
+      font-size: 14px;
+      color: #d1d5db;
+    }
+
+    .logged-user {
+      text-align: right;
+      font-weight: bold;
+      margin-bottom: 10px;
+    }
+
+    /* ================= ACTIONS ================= */
+    .actions {
+      text-align: center;
+      margin-bottom: 25px;
+    }
+
+    .actions button {
+      padding: 10px 16px;
+      margin: 6px;
+      border-radius: 6px;
+      border: none;
+      cursor: pointer;
+      font-size: 14px;
+      background: #2c5364;
+      color: #fff;
+    }
+
+    .actions button:hover {
+      background: #203a43;
+    }
+
+    /* ================= CARD ================= */
+    .card {
+      background: #fff;
+      color: #000;
+      padding: 20px;
+      border-radius: 12px;
+      box-shadow: 0 12px 35px rgba(0,0,0,0.35);
+      margin-bottom: 30px;
+    }
+
+    .card h3 {
+      margin-top: 0;
+      text-align: center;
+      color: #203a43;
+    }
+
+    /* ================= FILTERS ================= */
+    .form-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      justify-content: center;
+      margin-bottom: 15px;
+    }
+
+    .form-row label {
+      font-weight: 600;
+      font-size: 14px;
+    }
+
+    .form-row select,
+    .form-row input {
+      padding: 8px;
+      border-radius: 6px;
+      border: 1px solid #ccc;
+      min-width: 140px;
+    }
+
+    .form-row button {
+      padding: 8px 14px;
+      border-radius: 6px;
+      border: none;
+      background: #2c5364;
+      color: #fff;
+      cursor: pointer;
+    }
+
+    .form-row button:hover {
+      background: #203a43;
+    }
+
+    /* ================= TABLE ================= */
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 14px;
+      margin-top: 10px;
+    }
+
+    th, td {
+      padding: 10px;
+      border: 1px solid #ccc;
+      text-align: center;
+    }
+
+    th {
+      background: #203a43;
+      color: #fff;
+    }
+
+    tr:nth-child(even) {
+      background: #f5f7fa;
+    }
+
+    .ot {
+      color: #842029;
+      font-weight: bold;
+    }
+
+    /* ================= SUMMARY ================= */
+    .summary {
+      max-width: 520px;
+      margin: auto;
+    }
+
+    .summary tr.total {
+      background: #d1e7dd;
+      font-weight: bold;
+      font-size: 15px;
+    }
+
+    /* ================= PDF BUTTON ================= */
+    .pdf-btn {
+      display: block;
+      margin: 25px auto 0;
+      padding: 12px 18px;
+      background: #0d6efd;
+      color: white;
+      border: none;
+      border-radius: 6px;
+      font-size: 14px;
+      cursor: pointer;
+    }
+
+    .pdf-btn:hover {
+      background: #0b5ed7;
+    }
+  </style>
+</head>
+
+<body>
+
+<div class="container">
+
+  <!-- Logged User -->
+  <div class="logged-user">
+    <span id="loggedUser"></span>
+  </div>
+
+  <!-- Header -->
+  <div class="header-card">
+    <h2>💰 DREAMTECH – Salary Statement</h2>
+    <p>Accounts & Management Salary View</p>
+  </div>
+
+  <!-- Actions -->
+  <div class="actions">
+    <button onclick="goBack()">⬅ Back</button>
+  </div>
+
+  <!-- ================= FILTER CARD ================= -->
+  <div class="card">
+    <h3>Salary Filters</h3>
+
+    <div class="form-row">
+      <label>Employee</label>
+      <select id="empSelect"></select>
+
+      <label>Year</label>
+      <input type="number" id="year" value="2025" min="2020">
+
+      <label>Month</label>
+      <select id="month">
+        <option value="1">Jan</option>
+        <option value="2">Feb</option>
+        <option value="3">Mar</option>
+        <option value="4">Apr</option>
+        <option value="5">May</option>
+        <option value="6">Jun</option>
+        <option value="7">Jul</option>
+        <option value="8">Aug</option>
+        <option value="9">Sep</option>
+        <option value="10">Oct</option>
+        <option value="11">Nov</option>
+        <option value="12">Dec</option>
+      </select>
+
+      <button onclick="loadSalary()">Load</button>
+    </div>
+  </div>
+
+  <!-- ================= ATTENDANCE ================= -->
+  <div class="card">
+    <h3>Attendance Breakdown</h3>
+
+    <table id="attTable">
+      <tr>
+        <th>Date</th>
+        <th>Check In</th>
+        <th>Check Out</th>
+        <th>Actual Hrs</th>
+        <th>Normal Hrs</th>
+        <th>OT Hrs</th>
+      </tr>
+    </table>
+  </div>
+
+  <!-- ================= SUMMARY ================= -->
+  <div class="card">
+    <h3>Salary Summary</h3>
+
+    <table class="summary">
+      <tr>
+        <td>Total Normal Hours</td>
+        <td id="totNormal">0</td>
+      </tr>
+      <tr>
+        <td>Total OT Hours</td>
+        <td id="totOT">0</td>
+      </tr>
+      <tr>
+        <td>Normal Salary</td>
+        <td id="normalSalary">₹ 0</td>
+      </tr>
+      <tr>
+        <td>OT Salary</td>
+        <td id="otSalary">₹ 0</td>
+      </tr>
+      <tr>
+        <td>Total Salary (Before Deduction)</td>
+        <td id="grossSalary">₹ 0</td>
+      </tr>
+      <tr>
+        <td>No. of Absent</td>
+        <td id="absentCount">0</td>
+      </tr>
+      <tr>
+        <td>Salary Deduction</td>
+        <td id="salaryDeduction">₹ 0</td>
+      </tr>
+      <tr class="total">
+        <td>Updated Total Salary</td>
+        <td id="finalSalary">₹ 0</td>
+      </tr>
+    </table>
+
+    <button class="pdf-btn" onclick="downloadSalaryPDF()">
+      📄 Download Salary Certificate (PDF)
+    </button>
+  </div>
+
+</div>
+
+<!-- ================= SCRIPTS ================= -->
+<script src="/js/salary.js"></script>
+
+<script>
+function goBack() {
+  window.location.href = "/pages/attendance.html";
+}
+
+const name = localStorage.getItem("userName") || "Unknown";
+const title = localStorage.getItem("jobTitle");
+const userRole = localStorage.getItem("role");
+
+document.getElementById("loggedUser").innerText =
+  title ? `${name} (${title})` : `${name} (${userRole.toUpperCase()})`;
+</script>
+
+</body>
+</html>

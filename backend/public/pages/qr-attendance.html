@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>DREAMTECH – QR Attendance</title>
+  <meta charset="utf-8">
+
+  <style>
+    body {
+      font-family: "Segoe UI", sans-serif;
+      background: #0f2027;
+      background: linear-gradient(135deg, #0f2027, #203a43, #2c5364);
+      color: white;
+      text-align: center;
+      margin: 0;
+      padding: 40px;
+    }
+
+    .box {
+      background: #ffffff;
+      color: #000;
+      max-width: 420px;
+      margin: auto;
+      padding: 30px;
+      border-radius: 14px;
+      box-shadow: 0 12px 35px rgba(0,0,0,0.45);
+    }
+
+    h2 {
+      margin-top: 0;
+      margin-bottom: 5px;
+    }
+
+    .subtitle {
+      font-size: 14px;
+      color: #555;
+      margin-bottom: 20px;
+    }
+
+    #qr-wrapper {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      margin: 20px 0;
+    }
+
+    #qr {
+      padding: 10px;
+      background: #fff;
+      border-radius: 10px;
+    }
+
+    .timer {
+      margin-top: 12px;
+      font-size: 14px;
+      color: #444;
+    }
+
+    .countdown {
+      font-weight: bold;
+      color: #b00020;
+    }
+
+    button {
+      margin-top: 25px;
+      padding: 10px 22px;
+      cursor: pointer;
+      border-radius: 6px;
+      border: none;
+      background: #2c5364;
+      color: white;
+      font-size: 14px;
+    }
+
+    button:hover {
+      background: #1f3c49;
+    }
+  </style>
+</head>
+
+<body>
+
+  <div class="box">
+    <h2>DREAMTECH</h2>
+    <div class="subtitle">Office Attendance QR</div>
+
+    <div id="qr-wrapper">
+      <div id="qr"></div>
+    </div>
+
+    <div class="timer">
+      QR refreshes in <span class="countdown" id="countdown">30</span> seconds
+    </div>
+
+    <button onclick="goBack()">⬅ Back to Dashboard</button>
+  </div>
+
+  <!-- QR CODE LIBRARY -->
+  <script src="https://cdn.jsdelivr.net/npm/qrcodejs/qrcode.min.js"></script>
+
+  <script>
+    const token = localStorage.getItem("token");
+    const role = localStorage.getItem("role");
+
+    // 🔐 Protect page (Admin, DTOP, DTACC)
+if (!token || !["admin", "dtop", "dtacc"].includes(role)) {
+  window.location.href = "/";
+}
+
+
+    const qrBox = document.getElementById("qr");
+    const countdownEl = document.getElementById("countdown");
+
+    let countdown = 30;
+    let timerInterval;
+
+    async function loadQR() {
+      try {
+        const res = await fetch("/api/admin/qr", {
+          headers: {
+            "Authorization": "Bearer " + token
+          }
+        });
+
+        const data = await res.json();
+
+        qrBox.innerHTML = "";
+        new QRCode(qrBox, {
+          text: data.qr_token,
+          width: 220,
+          height: 220
+        });
+
+        resetCountdown();
+
+      } catch (err) {
+        qrBox.innerHTML = "<p>Error loading QR</p>";
+      }
+    }
+
+    function resetCountdown() {
+      clearInterval(timerInterval);
+      countdown = 30;
+      countdownEl.textContent = countdown;
+
+      timerInterval = setInterval(() => {
+        countdown--;
+        countdownEl.textContent = countdown;
+
+        if (countdown <= 0) {
+          clearInterval(timerInterval);
+          loadQR();
+        }
+      }, 1000);
+    }
+
+    function goBack() {
+      window.location.href = "/pages/dashboard.html";
+    }
+
+    // initial load
+    loadQR();
+  </script>
+
+</body>
+</html>

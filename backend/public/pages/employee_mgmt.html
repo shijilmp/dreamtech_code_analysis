@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>DREAMTECH – Employee Master Management</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <style>
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: "Segoe UI", Tahoma, sans-serif;
+      background: linear-gradient(135deg, #0f2027, #203a43, #2c5364);
+      padding: 25px 15px;
+      color: #fff;
+    }
+
+    .container {
+      max-width: 1200px;
+      margin: auto;
+    }
+
+    /* ================= HEADER ================= */
+    .header-card {
+      text-align: center;
+      margin-bottom: 25px;
+    }
+
+    .header-card h2 {
+      margin: 0;
+      letter-spacing: 1px;
+    }
+
+    .header-card p {
+      margin: 6px 0 0;
+      font-size: 14px;
+      color: #d1d5db;
+    }
+
+    .logged-user {
+      text-align: right;
+      font-weight: bold;
+      margin-bottom: 10px;
+    }
+
+    /* ================= ACTION BUTTONS ================= */
+    .actions {
+      text-align: center;
+      margin-bottom: 25px;
+    }
+
+    .actions button {
+      padding: 10px 16px;
+      margin: 6px;
+      border-radius: 6px;
+      border: none;
+      cursor: pointer;
+      font-size: 14px;
+      background: #2c5364;
+      color: #fff;
+    }
+
+    .actions button:hover {
+      background: #203a43;
+    }
+
+    /* ================= CARD ================= */
+    .card {
+      background: #fff;
+      color: #000;
+      padding: 20px;
+      border-radius: 12px;
+      box-shadow: 0 12px 35px rgba(0,0,0,0.35);
+      margin-bottom: 30px;
+    }
+
+    .card h3 {
+      margin-top: 0;
+      text-align: center;
+      color: #203a43;
+    }
+
+    /* ================= TABLE ================= */
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 14px;
+      margin-top: 10px;
+    }
+
+    th, td {
+      padding: 10px;
+      border: 1px solid #ccc;
+      text-align: center;
+    }
+
+    th {
+      background: #203a43;
+      color: #fff;
+    }
+
+    tr:nth-child(even) {
+      background: #f5f7fa;
+    }
+
+    img.emp-photo {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      object-fit: cover;
+    }
+
+    /* ================= HOLIDAY FORM ================= */
+    .form-box {
+      max-width: 420px;
+      margin: auto;
+      text-align: center;
+    }
+
+    .form-box input {
+      width: 100%;
+      padding: 8px;
+      margin: 6px 0;
+      border-radius: 6px;
+      border: 1px solid #ccc;
+    }
+
+    .form-box button {
+      padding: 8px 14px;
+      border-radius: 6px;
+      border: none;
+      margin: 5px;
+      background: #2c5364;
+      color: #fff;
+      cursor: pointer;
+    }
+
+    .form-box button:hover {
+      background: #203a43;
+    }
+  </style>
+</head>
+
+<body>
+
+<div class="container">
+
+  <!-- Logged User -->
+  <div class="logged-user">
+    <span id="loggedUser"></span>
+  </div>
+
+  <!-- Header -->
+  <div class="header-card">
+    <h2>DREAMTECH – Employee Master Management</h2>
+    <p>Admin Control Panel</p>
+  </div>
+
+  <!-- Action Buttons -->
+  <div class="actions">
+    <button onclick="addEmployee()">➕ Add Employee</button>
+    <button onclick="goBack()">⬅ Back</button>
+  </div>
+
+  <!-- ================= EMPLOYEE TABLE ================= -->
+  <div class="card">
+    <h3>Employees</h3>
+
+    <table>
+      <thead>
+        <tr>
+          <th>ID</th>
+          <th>Name</th>
+          <th>Email</th>
+          <th>Role</th>
+          <th>Job</th>
+          <th>Rate</th>
+          <th>Photo</th>
+          <th>Action</th>
+        </tr>
+      </thead>
+      <tbody id="empTableBody"></tbody>
+    </table>
+  </div>
+
+  <!-- ================= HOLIDAY MASTER ================= -->
+  <div class="card">
+    <h3>Holiday Master</h3>
+
+    <div class="actions">
+      <button onclick="openHolidayForm()">➕ Add Holiday</button>
+    </div>
+
+    <table>
+      <thead>
+        <tr>
+          <th>Date</th>
+          <th>Title</th>
+          <th>Action</th>
+        </tr>
+      </thead>
+      <tbody id="holidayTable"></tbody>
+    </table>
+
+    <!-- Holiday Form -->
+    <div id="holidayForm" class="form-box" style="display:none;">
+      <input type="hidden" id="holidayId">
+
+      <input type="date" id="holidayDate" placeholder="Date">
+      <input id="holidayTitle" placeholder="Holiday Title">
+
+      <button onclick="saveHoliday()">💾 Save</button>
+      <button onclick="closeHolidayForm()">❌ Cancel</button>
+    </div>
+  </div>
+
+</div>
+
+<!-- ================= SCRIPTS (UNCHANGED) ================= -->
+<script src="/js/employee_mgmt.js"></script>
+
+<script>
+const name = localStorage.getItem("userName") || "Unknown";
+const role = localStorage.getItem("role");
+
+document.getElementById("loggedUser").innerText =
+  `${name} (${role.toUpperCase()})`;
+</script>
+
+</body>
+</html>

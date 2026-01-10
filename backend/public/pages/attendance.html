@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>DREAMTECH – Attendance Management</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <style>
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: "Segoe UI", Tahoma, sans-serif;
+      background: linear-gradient(135deg, #0f2027, #203a43, #2c5364);
+      padding: 25px 15px;
+      color: #fff;
+    }
+
+    .container {
+      max-width: 1200px;
+      margin: auto;
+    }
+
+    /* ================= HEADER ================= */
+    .header-card {
+      text-align: center;
+      margin-bottom: 25px;
+    }
+
+    .header-card h2 {
+      margin: 0;
+      letter-spacing: 1px;
+    }
+
+    .header-card p {
+      margin: 6px 0 0;
+      font-size: 14px;
+      color: #d1d5db;
+    }
+
+    .logged-user {
+      text-align: right;
+      font-weight: bold;
+      margin-bottom: 10px;
+    }
+
+    /* ================= BUTTON BAR ================= */
+    .actions {
+      text-align: center;
+      margin-bottom: 25px;
+    }
+
+    .actions button {
+      padding: 10px 16px;
+      margin: 6px;
+      border-radius: 6px;
+      border: none;
+      cursor: pointer;
+      font-size: 14px;
+      background: #2c5364;
+      color: #fff;
+    }
+
+    .actions button:hover {
+      background: #203a43;
+    }
+
+    /* ================= CARD ================= */
+    .card {
+      background: #fff;
+      color: #000;
+      padding: 20px;
+      border-radius: 12px;
+      box-shadow: 0 12px 35px rgba(0,0,0,0.35);
+      margin-bottom: 30px;
+    }
+
+    .card h3 {
+      margin-top: 0;
+      text-align: center;
+      color: #203a43;
+    }
+
+    /* ================= FORM ================= */
+    .form-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 15px;
+      justify-content: center;
+    }
+
+    .form-row input,
+    .form-row select {
+      padding: 8px;
+      border-radius: 6px;
+      border: 1px solid #ccc;
+      min-width: 160px;
+    }
+
+    .form-row button {
+      padding: 8px 14px;
+      border-radius: 6px;
+      border: none;
+      background: #2c5364;
+      color: #fff;
+      cursor: pointer;
+    }
+
+    .form-row button:hover {
+      background: #203a43;
+    }
+
+    /* ================= TABLE ================= */
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 14px;
+    }
+
+    th, td {
+      padding: 10px;
+      border: 1px solid #ccc;
+      text-align: center;
+    }
+
+    th {
+      background: #203a43;
+      color: #fff;
+    }
+
+    tr:nth-child(even) {
+      background: #f5f7fa;
+    }
+  </style>
+</head>
+
+<body>
+
+<div class="container">
+
+  <!-- Logged User -->
+  <div class="logged-user">
+    <span id="loggedUser"></span>
+  </div>
+
+  <!-- Header -->
+  <div class="header-card">
+    <h2>DREAMTECH – Attendance Management</h2>
+    <p>Admin / Operational / Accounts Control Panel</p>
+  </div>
+
+  <!-- Action Buttons -->
+  <div class="actions">
+    <button onclick="goEmployeeMgmt()">👥 Employee Master</button>
+    <button onclick="downloadAttendancePDF()">📄 Download PDF</button>
+    <button onclick="goSalary()">💰 Salary Statement</button>
+    <button onclick="goBack()">⬅ Back</button>
+  </div>
+
+  <!-- Apply Leave -->
+  <div class="card" id="leaveSection">
+    <h3>Apply Leave</h3>
+    <div class="form-row">
+      <select id="leaveUser"></select>
+      <input type="date" id="leaveDate">
+      <button onclick="applyLeave()">Apply Leave</button>
+    </div>
+  </div>
+
+  <!-- Modify Attendance -->
+  <div class="card" id="modifySection">
+    <h3>Modify Attendance</h3>
+
+    <div class="form-row">
+      <select id="modEmp"></select>
+      <input type="date" id="attDate">
+      <button id="loadBtn" onclick="loadAttendance()">Load</button>
+    </div>
+
+    <div class="form-row">
+      <select id="status">
+        <option value="Present">ON DUTY</option>
+        <option value="Absent">ABSENT</option>
+        <option value="Leave">LEAVE</option>
+      </select>
+
+      <input type="time" id="checkIn" step="60">
+      <input type="time" id="checkOut" step="60">
+
+      <button id="saveBtn" onclick="saveAttendance()">Save</button>
+    </div>
+  </div>
+
+  <!-- Attendance Report -->
+  <div class="card">
+    <h3>Attendance Report</h3>
+
+  <table id="table"></table>
+
+  </div>
+
+</div>
+
+<!-- ================= CORE SCRIPT ================= -->
+<script src="/js/admin.js"></script>
+
+<!-- ================= NAVIGATION (WORKING) ================= -->
+<script>
+function goEmployeeMgmt() {
+  window.location.href = "/pages/employee_mgmt.html";
+}
+
+function goSalary() {
+  window.location.href = "/pages/salary.html";
+}
+
+function goBack() {
+  window.location.href = "/pages/dashboard.html";
+}
+</script>
+
+<!-- ================= ROLE VISIBILITY (SAFE) ================= -->
+<script>
+/* DO NOT redeclare role — admin.js already defines it */
+
+if (role === "dtop") {
+  document.getElementById("modifySection")?.remove();
+}
+
+if (role !== "admin") {
+  document.querySelector("button[onclick='goEmployeeMgmt()']")?.remove();
+}
+
+if (role === "dtacc") {
+  document.getElementById("leaveSection")?.remove();
+}
+</script>
+
+<!-- ================= MODIFY FIELD CONTROL ================= -->
+<script>
+if (role !== "dtop") {
+
+  const statusEl = document.getElementById("status");
+  const checkInEl = document.getElementById("checkIn");
+  const checkOutEl = document.getElementById("checkOut");
+  const saveBtn = document.getElementById("saveBtn");
+
+  function resetModifyUI() {
+    statusEl.disabled = true;
+    checkInEl.disabled = true;
+    checkOutEl.disabled = true;
+    saveBtn.disabled = true;
+  }
+
+  function applyStatusRules() {
+    const isOnDuty = statusEl.value === "Present";
+    checkInEl.disabled = !isOnDuty;
+    checkOutEl.disabled = !isOnDuty;
+    saveBtn.disabled = false;
+  }
+
+  function afterLoadUI() {
+    statusEl.disabled = false;
+    applyStatusRules();
+  }
+
+  resetModifyUI();
+  statusEl.addEventListener("change", applyStatusRules);
+
+  const originalLoadAttendance = window.loadAttendance;
+  if (originalLoadAttendance) {
+    window.loadAttendance = function () {
+      originalLoadAttendance();
+      setTimeout(afterLoadUI, 0);
+    };
+  }
+}
+</script>
+
+<!-- ================= INIT ================= -->
+<script>
+loadUsers();
+loadAttendanceTable();
+
+const name = localStorage.getItem("userName") || "Unknown";
+const title = localStorage.getItem("jobTitle");
+const userRole = localStorage.getItem("role");
+
+document.getElementById("loggedUser").innerText =
+  title ? `${name} (${title})` : `${name} (${userRole.toUpperCase()})`;
+</script>
+
+</body>
+</html>
