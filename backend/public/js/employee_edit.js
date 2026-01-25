@@ -12,9 +12,19 @@ const rateInput = document.getElementById("rate");
 const roleInput = document.getElementById("role");
 const photoInput = document.getElementById("photo");
 const previewImg = document.getElementById("preview");
-
+const attendanceModeInput = document.getElementById("attendance_mode");
+const locationFields = document.getElementById("locationFields");
+const locationNameInput = document.getElementById("location_name");
+const latitudeInput = document.getElementById("latitude");
+const longitudeInput = document.getElementById("longitude");
+const radiusInput = document.getElementById("location_radius");
 const params = new URLSearchParams(window.location.search);
 const empId = params.get("id");
+
+attendanceModeInput.addEventListener("change", () => {
+  locationFields.style.display =
+    attendanceModeInput.value === "LOCATION" ? "block" : "none";
+});
 
 /* =========================
    LOAD EMPLOYEE (EDIT MODE)
@@ -37,6 +47,16 @@ if (empId) {
       jobInput.value = emp.job_title || "";
       rateInput.value = emp.hourly_rate || "";
       roleInput.value = emp.role;
+
+attendanceModeInput.value = emp.attendance_mode || "QR";
+
+locationNameInput.value = emp.location_name || "";
+latitudeInput.value = emp.latitude || "";
+longitudeInput.value = emp.longitude || "";
+radiusInput.value = emp.location_radius || 50;
+
+locationFields.style.display =
+  attendanceModeInput.value === "LOCATION" ? "block" : "none";
 
       if (emp.photo) {
         previewImg.src = emp.photo;
@@ -96,6 +116,20 @@ function saveEmployee() {
   formData.append("role", role);
   formData.append("job_title", job);
   formData.append("hourly_rate", rate);
+formData.append("attendance_mode", attendanceModeInput.value);
+
+if (attendanceModeInput.value === "LOCATION") {
+  formData.append("location_name", locationNameInput.value);
+  formData.append("latitude", latitudeInput.value);
+  formData.append("longitude", longitudeInput.value);
+  formData.append("location_radius", radiusInput.value);
+} else {
+  formData.append("location_name", "");
+  formData.append("latitude", "");
+  formData.append("longitude", "");
+  formData.append("location_radius", "");
+}
+
 
   if (pwd) {
     formData.append("password", pwd);

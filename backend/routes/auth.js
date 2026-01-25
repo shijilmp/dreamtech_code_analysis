@@ -49,9 +49,17 @@ router.post("/login", (req, res) => {
     name: user.name,
     email: user.email,
     role: user.role,
-    job_title: user.job_title   // ✅ ADD THIS LINE
+    job_title: user.job_title,
+
+    // ✅ ADD THESE (no impact if unused)
+    attendance_mode: user.attendance_mode,
+    location_name: user.location_name,
+    latitude: user.latitude,
+    longitude: user.longitude,
+    location_radius: user.location_radius
   }
 });
+
 
   });
 });

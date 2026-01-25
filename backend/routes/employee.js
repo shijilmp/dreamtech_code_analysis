@@ -30,14 +30,16 @@ router.get("/attendance/calendar", verifyEmployee, (req, res) => {
 
   const attendanceSQL = `
     SELECT 
-      date,
-      CASE
-        WHEN status = 'Leave' THEN 'LEAVE'
-        WHEN check_in IS NOT NULL AND check_out IS NOT NULL THEN 'ON DUTY'
-        ELSE 'ABSENT'
-      END AS status
-    FROM attendance
-    WHERE user_id = ?
+  date,
+  attendance_source,
+  attendance_location,
+  CASE
+    WHEN status = 'Leave' THEN 'LEAVE'
+    WHEN check_in IS NOT NULL AND check_out IS NOT NULL THEN 'ON DUTY'
+    ELSE 'ABSENT'
+  END AS status
+FROM attendance
+WHERE user_id = ?
   `;
 
   const holidaySQL = `
@@ -124,17 +126,20 @@ router.get("/attendance/:date", verifyEmployee, (req, res) => {
 
   const sql = `
     SELECT 
-      date,
-      status,
-      check_in,
-      check_out,
-      IF(
-        check_in IS NOT NULL AND check_out IS NOT NULL,
-        TIMEDIFF(check_out, check_in),
-        '-'
-      ) AS working_duration
-    FROM attendance
-    WHERE user_id = ? AND date = ?
+  date,
+  status,
+  check_in,
+  check_out,
+  attendance_source,
+  attendance_location,
+  IF(
+    check_in IS NOT NULL AND check_out IS NOT NULL,
+    TIMEDIFF(check_out, check_in),
+    '-'
+  ) AS working_duration
+FROM attendance
+WHERE user_id = ? AND date = ?
+
   `;
 
   db.query(sql, [userId, date], (err, rows) => {

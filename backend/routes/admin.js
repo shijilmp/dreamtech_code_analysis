@@ -98,8 +98,22 @@ router.get(
   (req, res) => {
 
   const sql = `
-    SELECT id, name, email, role, job_title, hourly_rate, photo, created_at
+    SELECT
+      id,
+      name,
+      email,
+      role,
+      job_title,
+      hourly_rate,
+      photo,
+      attendance_mode,
+      location_name,
+      latitude,
+      longitude,
+      location_radius,
+      created_at
     FROM users
+
     ORDER BY name
   `;
   db.query(sql, (err, rows) => {
@@ -125,8 +139,14 @@ router.post(
         password,
         role,
         job_title,
-        hourly_rate
+        hourly_rate,
+        attendance_mode,
+        location_name,
+        latitude,
+        longitude,
+        location_radius
       } = req.body;
+
 
 const allowedRoles = [
   "admin",
@@ -174,13 +194,34 @@ if (dup.length > 0) {
         /* UPDATE */
         let sql = `
           UPDATE users SET
-            name=?, email=?, role=?, job_title=?, hourly_rate=?
+            name=?,
+            email=?,
+            role=?,
+            job_title=?,
+            hourly_rate=?,
+            attendance_mode=?,
+            location_name=?,
+            latitude=?,
+            longitude=?,
+            location_radius=?
             ${photo ? ", photo=?" : ""}
             ${password ? ", password=?" : ""}
           WHERE id=?
         `;
 
-        const params = [name, email, role, job_title, hourly_rate];
+        const params = [
+          name,
+          email,
+          role,
+          job_title,
+          hourly_rate,
+          attendance_mode || "QR",
+          attendance_mode === "LOCATION" ? location_name : null,
+          attendance_mode === "LOCATION" ? latitude : null,
+          attendance_mode === "LOCATION" ? longitude : null,
+          attendance_mode === "LOCATION" ? location_radius : null
+        ];
+
         if (photo) params.push(photo);
         if (password) params.push(await bcrypt.hash(password, 10));
         params.push(id);
@@ -198,10 +239,36 @@ if (dup.length > 0) {
       await db.promise().query(
         `
         INSERT INTO users
-        (name, email, password, role, job_title, hourly_rate, photo)
-        VALUES (?, ?, ?, ?, ?, ?, ?)
+        (
+          name,
+          email,
+          password,
+          role,
+          job_title,
+          hourly_rate,
+          attendance_mode,
+          location_name,
+          latitude,
+          longitude,
+          location_radius,
+          photo
+        )
+        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
         `,
-        [name, email, hashed, role, job_title, hourly_rate, photo]
+        [
+          name,
+          email,
+          hashed,
+          role,
+          job_title,
+          hourly_rate,
+          attendance_mode || "QR",
+          attendance_mode === "LOCATION" ? location_name : null,
+          attendance_mode === "LOCATION" ? latitude : null,
+          attendance_mode === "LOCATION" ? longitude : null,
+          attendance_mode === "LOCATION" ? location_radius : null,
+          photo
+        ]
       );
 
       res.json({ message: "Employee added" });
@@ -302,15 +369,17 @@ router.get(
   (req, res) => {
 
   const sql = `
-    SELECT
-  a.user_id, 
+SELECT 
+  u.id AS user_id,
   u.name,
   a.date,
+
   CASE
     WHEN a.status = 'Leave' THEN 'LEAVE'
     WHEN a.check_in IS NOT NULL AND a.check_out IS NOT NULL THEN 'ON DUTY'
     ELSE 'ABSENT'
   END AS status,
+
   a.check_in,
   a.check_out,
   a.approval_status,
@@ -318,62 +387,44 @@ router.get(
   a.prev_check_in,
   a.prev_check_out,
 
-
   IF(
     a.check_in IS NOT NULL AND a.check_out IS NOT NULL,
     TIMEDIFF(a.check_out, a.check_in),
     '00:00:00'
   ) AS working_duration,
 
-  /* ✅ OVERTIME CALCULATION */
- /* ✅ OVERTIME = before 10am + after 5pm */
-/* ✅ OVERTIME RULES
-   - Sunday → FULL OT
-   - Holiday → FULL OT
-   - Else → before 10am + after 5pm
-*/
-IF(
-  a.check_in IS NOT NULL 
-  AND a.check_out IS NOT NULL,
-
-  /* 🟥 Sunday OR Holiday */
   IF(
-    DAYOFWEEK(a.date) = 1
-    OR EXISTS (
-      SELECT 1 FROM holidays h
-      WHERE h.holiday_date = a.date
-    ),
-
-    /* FULL WORKING TIME AS OT */
-    TIMEDIFF(a.check_out, a.check_in),
-
-    /* 🟩 Weekday OT ONLY */
-    ADDTIME(
-      /* Before 10:00 */
-      IF(
-        a.check_in < '10:00:00',
-        TIMEDIFF(LEAST(a.check_out, '10:00:00'), a.check_in),
-        '00:00:00'
+    a.check_in IS NOT NULL AND a.check_out IS NOT NULL,
+    IF(
+      DAYOFWEEK(a.date) = 1
+      OR EXISTS (
+        SELECT 1 FROM holidays h
+        WHERE h.holiday_date = a.date
       ),
-
-      /* After 17:00 */
-      IF(
-        a.check_out > '17:00:00',
-        TIMEDIFF(a.check_out, GREATEST(a.check_in, '17:00:00')),
-        '00:00:00'
+      TIMEDIFF(a.check_out, a.check_in),
+      ADDTIME(
+        IF(
+          a.check_in < '10:00:00',
+          TIMEDIFF(LEAST(a.check_out, '10:00:00'), a.check_in),
+          '00:00:00'
+        ),
+        IF(
+          a.check_out > '17:00:00',
+          TIMEDIFF(a.check_out, GREATEST(a.check_in, '17:00:00')),
+          '00:00:00'
+        )
       )
-    )
-  ),
-
-  '00:00:00'
-) AS overtime
-
+    ),
+    '00:00:00'
+) AS overtime,
+COALESCE(a.attendance_source, 'QR') AS attendance_source,
+a.attendance_location
 
 FROM attendance a
 JOIN users u ON u.id = a.user_id
 ORDER BY a.date DESC
+`;
 
-  `;
 
   db.query(sql, (err, rows) => {
     if (err) return res.status(500).json({ message: "DB error" });
@@ -580,77 +631,61 @@ router.get(
 /* =========================
    GENERATE QR (ADMIN)
 ========================= */
-router.get(
-  "/qr",
-  verifyRole(["admin", "dtop", "dtacc"]),
-  async (req, res) => {
-
+router.get("/qr", verifyAdmin, async (req, res) => {
   const qrToken = Math.random().toString(36).substring(2, 10);
   createQR(qrToken, Date.now() + 30000);
   res.json({ qr_token: qrToken, expiresIn: 30 });
 });
 /* =========================
-   SALARY DATA (LOCK UNTIL APPROVED)
+   SALARY DATA (ADMIN)
 ========================= */
-
 router.get(
   "/salary",
   verifyRole(["admin", "dtacc", "dtop"]),
   (req, res) => {
 
-    const { userId, year, month } = req.query;
+  const { userId, year, month } = req.query;
 
-    if (!userId || !year || !month) {
-      return res.status(400).json({ message: "Missing parameters" });
+  const sql = `
+  SELECT 
+    a.date,
+    a.status,
+    a.check_in,
+    a.check_out,
+    IF(
+      a.check_in IS NOT NULL AND a.check_out IS NOT NULL,
+      ROUND(
+        TIME_TO_SEC(TIMEDIFF(a.check_out, a.check_in)) / 3600,
+        2
+      ),
+      0
+    ) AS actual_hours,
+    u.hourly_rate,
+    CASE 
+      WHEN h.id IS NOT NULL THEN 1
+      ELSE 0
+    END AS is_holiday
+  FROM attendance a
+  JOIN users u ON u.id = a.user_id
+  LEFT JOIN holidays h
+    ON DATE(h.holiday_date) = DATE(a.date)
+  WHERE a.user_id = ?
+    AND YEAR(a.date) = ?
+    AND MONTH(a.date) = ?
+    AND a.approval_status = 'APPROVED'
+
+  ORDER BY a.date
+`;
+
+
+  db.query(sql, [userId, year, month], (err, rows) => {
+    if (err) {
+      console.error("Salary SQL error:", err);
+      return res.status(500).json({ message: "DB error" });
     }
-
-    const pendingSql = `
-      SELECT COUNT(*) AS pendingCount
-      FROM attendance
-      WHERE user_id = ?
-        AND YEAR(date) = ?
-        AND MONTH(date) = ?
-        AND approval_status != 'APPROVED'
-    `;
-
-    db.query(pendingSql, [userId, year, month], (err, pendingRows) => {
-      if (err) return res.status(500).json({ message: "DB error" });
-
-      if (pendingRows[0].pendingCount > 0) {
-        return res.status(403).json({
-          locked: true,
-          message: "Salary is locked until all attendance entries are approved"
-        });
-      }
-
-      const sql = `
-        SELECT 
-          a.date,
-          a.status,
-          a.check_in,
-          a.check_out,
-          ROUND(
-            TIME_TO_SEC(TIMEDIFF(a.check_out, a.check_in)) / 3600,
-            2
-          ) AS actual_hours,
-          CASE WHEN h.id IS NOT NULL THEN 1 ELSE 0 END AS is_holiday
-        FROM attendance a
-        LEFT JOIN holidays h ON h.holiday_date = a.date
-        WHERE a.user_id = ?
-          AND YEAR(a.date) = ?
-          AND MONTH(a.date) = ?
-          AND a.approval_status = 'APPROVED'
-        ORDER BY a.date
-      `;
-
-      db.query(sql, [userId, year, month], (err, rows) => {
-        if (err) return res.status(500).json({ message: "DB error" });
-        res.json(rows);
-      });
-    });
-  }
-);
-
+    res.json(rows);
+  });
+});
 
 /* =========================
    SALARY CERTIFICATE PDF (STABLE & PROFESSIONAL)
@@ -659,7 +694,6 @@ router.get(
   "/salary/pdf",
   verifyRole(["admin", "dtacc", "dtop"]),
   (req, res) => {
-
 
   const { userId, year, month } = req.query;
 
@@ -684,11 +718,9 @@ router.get(
     FROM attendance a
     JOIN users u ON u.id = a.user_id
     LEFT JOIN holidays h ON h.holiday_date = a.date
-       WHERE a.user_id = ?
-       AND YEAR(a.date) = ?
-       AND MONTH(a.date) = ?
-       AND a.approval_status = 'APPROVED'
-
+    WHERE a.user_id = ?
+      AND YEAR(a.date) = ?
+      AND MONTH(a.date) = ?
     ORDER BY a.date
   `;
 

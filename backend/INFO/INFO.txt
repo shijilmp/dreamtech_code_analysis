@@ -1,5 +1,7 @@
 $2b$10$C9vnRsatCLwatdutLxvZfu4AHpL08TXIDRv75QJim6N3F87t8iKvm
 
+android:src="@drawable/logo_dreamtech"
+
 
 USE dreamtech_db;
 
@@ -14,6 +16,8 @@ INSERT INTO users (name, email, password, role) VALUES
 cd C:\dreamtech\backend
 node server.js
 --------------------------
+admin@dreamtech.com
+admin@12345
 
 USE dreamtech_db;
 --------------------
@@ -53,3 +57,51 @@ mysql> SELECT * FROM users;
 
 
 McAfee: E9H5V7FASLUZRJF
+
+
+
+
+C:\AndroidStudioProjects\DreamTechAttendance\DreamTechAttendance\app\build\outputs\apk\debug
+
+
+
+
+ALTER TABLE users
+ADD COLUMN attendance_mode ENUM('QR','LOCATION') NOT NULL DEFAULT 'QR'
+AFTER role,
+
+ADD COLUMN location_name VARCHAR(100) NULL
+AFTER attendance_mode,
+
+ADD COLUMN latitude DECIMAL(10,7) NULL
+AFTER location_name,
+
+ADD COLUMN longitude DECIMAL(10,7) NULL
+AFTER latitude,
+
+ADD COLUMN location_radius INT NOT NULL DEFAULT 100
+AFTER longitude;
+----------------------------------------------
+ALTER TABLE users
+MODIFY location_radius DECIMAL(10,2) NULL;
+--------------------------------------------------
+
+ALTER TABLE attendance
+ADD COLUMN attendance_source ENUM('WEB','QR','LOCATION') DEFAULT NULL,
+ADD COLUMN attendance_location VARCHAR(100) DEFAULT NULL;
+
+
+network_security_config.xml
+--------------------------------------------
+<?xml version="1.0" encoding="utf-8"?>
+<network-security-config>
+
+    <!-- Default: block HTTP -->
+    <base-config cleartextTrafficPermitted="false" />
+
+    <!-- Allow HTTPS for Cloudflare domain -->
+    <domain-config cleartextTrafficPermitted="false">
+        <domain includeSubdomains="true">dreamtechcpv.co.in</domain>
+    </domain-config>
+
+</network-security-config>

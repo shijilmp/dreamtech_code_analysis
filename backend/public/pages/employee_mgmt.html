@@ -4,6 +4,10 @@
   <meta charset="UTF-8">
   <title>DREAMTECH – Employee Master Management</title>
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link
+    rel="stylesheet"
+    href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css"
+  />
 
   <style>
     * { box-sizing: border-box; }
@@ -140,6 +144,39 @@
     .form-box button:hover {
       background: #203a43;
     }
+
+td {
+  font-size: 13px;
+  vertical-align: middle;
+}
+
+.action-btn {
+  border: none;
+  padding: 6px 10px;
+  border-radius: 6px;
+  cursor: pointer;
+  margin: 2px;
+  font-size: 14px;
+}
+
+.edit-btn {
+  background: #0d6efd;
+  color: white;
+}
+
+.edit-btn:hover {
+  background: #084298;
+}
+
+.delete-btn {
+  background: #dc3545;
+  color: white;
+}
+
+.delete-btn:hover {
+  background: #a71d2a;
+}
+
   </style>
 </head>
 
@@ -177,10 +214,14 @@
           <th>Role</th>
           <th>Job</th>
           <th>Rate</th>
+          <th>Location</th>
+          <th>Lat / Lng</th>
+          <th>Radius (m)</th>
           <th>Photo</th>
           <th>Action</th>
         </tr>
       </thead>
+
       <tbody id="empTableBody"></tbody>
     </table>
   </div>

@@ -1,3 +1,5 @@
+/* Existing C:\dreamtech\backend\db.js */
+
 const mysql = require("mysql2");
 
 /*

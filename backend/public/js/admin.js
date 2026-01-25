@@ -37,6 +37,8 @@ function loadAttendanceTable() {
     <th>Check Out</th>
     <th>Working Duration</th>
     <th>Over Time</th>
+    <th>Source</th>
+    <th>Location</th>
     <th>Approval</th>
   </tr>
 `;
@@ -85,6 +87,26 @@ data.forEach(row => {
       <td>${checkOutCell}</td>
       <td>${row.working_duration || "00:00:00"}</td>
       <td style="${overtimeStyle}">${overtime}</td>
+      <td style="font-weight:bold;">
+  ${
+    row.attendance_source === "LOCATION"
+      ? '<span style="color:green;">📍 LOCATION</span>'
+      : row.attendance_source === "QR"
+        ? '<span style="color:#0d6efd;">🔳 QR</span>'
+        : '<span style="color:#6c757d;">💻 WEB</span>'
+  }
+</td>
+
+
+    <td>
+      ${
+        row.attendance_source === "LOCATION"
+          ? (row.attendance_location || "-")
+          : "-"
+      }
+    </td>
+
+
       <td style="${
         row.approval_status === "PENDING"
           ? "color:#856404;font-weight:bold"
